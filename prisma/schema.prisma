@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  INDEXED
+  FAILED
+}
+
+enum EvalRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model Document {
+  id          String         @id @default(uuid())
+  title       String
+  filePath    String
+  status      DocumentStatus @default(UPLOADED)
+  error       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  indexedAt   DateTime?
+  chunks      Chunk[]
+}
+
+model Chunk {
+  id         String                  @id @default(uuid())
+  documentId String
+  document   Document                @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(1536)")
+  createdAt  DateTime                @default(now())
+
+  @@unique([documentId, chunkIndex])
+}
+
+model QueryLog {
+  id        String        @id @default(uuid())
+  question  String
+  createdAt DateTime      @default(now())
+  responses ResponseLog[]
+}
+
+model ResponseLog {
+  id            String   @id @default(uuid())
+  queryLogId    String
+  queryLog      QueryLog @relation(fields: [queryLogId], references: [id], onDelete: Cascade)
+  answer        String
+  citedChunkIds String[]
+  latencyMs     Int
+  modelVersion  String
+  promptVersion String
+  createdAt     DateTime @default(now())
+}
+
+model EvalDataset {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  cases       EvalCase[]
+  runs        EvalRun[]
+}
+
+model EvalCase {
+  id               String      @id @default(uuid())
+  datasetId        String
+  dataset          EvalDataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  query            String
+  expectedChunkIds String[]
+  createdAt        DateTime    @default(now())
+}
+
+model EvalRun {
+  id             String        @id @default(uuid())
+  datasetId      String
+  dataset        EvalDataset   @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  status         EvalRunStatus @default(PENDING)
+  avgRecallAt5   Float?
+  error          String?
+  createdAt      DateTime      @default(now())
+  startedAt      DateTime?
+  completedAt    DateTime?
+  results        EvalResult[]
+}
+
+model EvalResult {
+  id              String   @id @default(uuid())
+  evalRunId       String
+  evalCaseId      String
+  evalRun         EvalRun  @relation(fields: [evalRunId], references: [id], onDelete: Cascade)
+  retrievedChunkIds String[]
+  hit             Boolean
+  recallAt5       Float
+  createdAt       DateTime @default(now())
+
+  @@unique([evalRunId, evalCaseId])
+}

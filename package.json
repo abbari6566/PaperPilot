@@ -1,0 +1,24 @@
+{
+  "name": "paperpilot",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "dev:web": "pnpm --filter @paperpilot/web dev",
+    "dev:api": "pnpm --filter @paperpilot/api dev",
+    "dev:worker": "pnpm --filter @paperpilot/worker dev",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.19.2",
+    "prisma": "^6.14.0",
+    "turbo": "^2.8.12",
+    "typescript": "^5.9.3"
+  }
+}

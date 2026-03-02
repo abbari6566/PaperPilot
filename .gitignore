@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build and cache
+.turbo/
+.next/
+dist/
+out/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Runtime data
+storage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Tooling
+.vercel/
