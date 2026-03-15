@@ -16,6 +16,7 @@ function vector(values: number[]): string {
 export type RetrievedChunk = {
   id: string;
   documentId: string;
+  documentTitle: string;
   chunkIndex: number;
   content: string;
   score: number;
@@ -40,13 +41,15 @@ export const chunkRepository = {
     const embeddingVector = vector(embedding);
     return prisma.$queryRaw<RetrievedChunk[]>(Prisma.sql`
       SELECT
-        "id",
-        "documentId",
-        "chunkIndex",
-        "content",
-        1 - ("embedding" <=> ${embeddingVector}::vector) AS "score"
-      FROM "Chunk"
-      ORDER BY "embedding" <=> ${embeddingVector}::vector
+        c."id",
+        c."documentId",
+        d."title" AS "documentTitle",
+        c."chunkIndex",
+        c."content",
+        1 - (c."embedding" <=> ${embeddingVector}::vector) AS "score"
+      FROM "Chunk" c
+      INNER JOIN "Document" d ON d."id" = c."documentId"
+      ORDER BY c."embedding" <=> ${embeddingVector}::vector
       LIMIT ${limit}
     `);
   },
@@ -61,17 +64,34 @@ export const chunkRepository = {
     }
 
     const patterns = terms.slice(0, 8).map((term) => `%${term}%`);
-    const conditions = patterns.map((pattern) => Prisma.sql`LOWER("content") LIKE ${pattern}`);
+    const conditions = patterns.map(
+      (pattern) => Prisma.sql`(LOWER(c."content") LIKE ${pattern} OR LOWER(d."title") LIKE ${pattern})`
+    );
+    const titleScore = Prisma.join(
+      patterns.map(
+        (pattern) => Prisma.sql`CASE WHEN LOWER(d."title") LIKE ${pattern} THEN 3 ELSE 0 END`
+      ),
+      " + "
+    );
+    const contentScore = Prisma.join(
+      patterns.map(
+        (pattern) => Prisma.sql`CASE WHEN LOWER(c."content") LIKE ${pattern} THEN 1 ELSE 0 END`
+      ),
+      " + "
+    );
 
     return prisma.$queryRaw<RetrievedChunk[]>(Prisma.sql`
       SELECT
-        "id",
-        "documentId",
-        "chunkIndex",
-        "content",
-        0::double precision AS "score"
-      FROM "Chunk"
+        c."id",
+        c."documentId",
+        d."title" AS "documentTitle",
+        c."chunkIndex",
+        c."content",
+        (${titleScore}) + (${contentScore})::double precision AS "score"
+      FROM "Chunk" c
+      INNER JOIN "Document" d ON d."id" = c."documentId"
       WHERE ${Prisma.join(conditions, " OR ")}
+      ORDER BY "score" DESC, c."chunkIndex" ASC
       LIMIT ${limit}
     `);
   }

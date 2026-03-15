@@ -24,5 +24,9 @@ export type EvalRun = {
   status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
   avgRecallAt5: number | null;
   createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  error: string | null;
   dataset: { id: string; name: string };
+  _count: { results: number };
 };

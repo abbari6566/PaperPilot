@@ -202,6 +202,116 @@ td {
   color: #73f0ae;
 }
 
+.status-running {
+  background: #221d12;
+  border-color: #4a3a1a;
+  color: #f2ca6b;
+}
+
+.status-failed {
+  background: #261617;
+  border-color: #563033;
+  color: #ff9a9a;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  min-height: 148px;
+  justify-content: space-between;
+}
+
+.metric-label {
+  margin: 0 0 10px;
+  color: var(--ink-1);
+  font-size: 0.94rem;
+}
+
+.metric-value {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  gap: 14px;
+}
+
+.chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.chart {
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.chart-grid line,
+.chart-grid polyline,
+.chart-grid circle,
+.chart-grid text {
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-axis-label {
+  fill: #8e8e8e;
+  font-size: 11px;
+}
+
+.chart-guide {
+  stroke: #242424;
+  stroke-width: 1;
+}
+
+.chart-line {
+  stroke: #73f0ae;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-point {
+  fill: #73f0ae;
+  stroke: #08110d;
+  stroke-width: 2;
+}
+
+.bar-list {
+  display: grid;
+  gap: 16px;
+}
+
+.bar-row {
+  display: grid;
+  gap: 10px;
+}
+
+.bar-track {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 999px;
+  background: #171717;
+  border: 1px solid #252525;
+}
+
+.bar-fill {
+  height: 100%;
+  min-width: 8px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #73f0ae 0%, #d7ffe9 100%);
+}
+
 .code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
@@ -216,6 +326,15 @@ nextjs-portal {
 }
 
 @media (max-width: 720px) {
+  .row {
+    flex-direction: column;
+  }
+
+  .stats-grid,
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
   .topbar-inner {
     min-height: 58px;
   }

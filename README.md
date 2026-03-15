@@ -1,6 +1,6 @@
 # PaperPilot
 
-PaperPilot is a Research Paper RAG system with a production evaluation layer.
+PaperPilot is a research paper RAG system with an evaluation dashboard for tracking retrieval quality over time.
 
 ## Tech stack
 
@@ -40,6 +40,7 @@ DATABASE_URL=postgresql://paperpilot:paperpilot@127.0.0.1:5433/paperpilot?schema
 REDIS_URL=redis://localhost:6379
 API_PORT=4000
 WEB_API_BASE_URL=http://localhost:4000
+NEXT_PUBLIC_API_URL=http://localhost:4000
 ```
 
 3. Start infrastructure.
@@ -81,7 +82,18 @@ Health: `http://localhost:4000/health`
 
 ### Evaluation
 
-![Eval Demo](./demo3.jpg)
+![Eval Demo](./demo3_updated.jpg)
+
+The evaluation page has been updated with richer run tracking and graph-based performance summaries.
+
+## Evaluation dashboard
+
+The evaluation view now includes:
+
+- summary cards for latest run, best Recall@5, and overall completion rate
+- an SVG trend chart for Recall@5 over time
+- dataset-level comparison bars for average retrieval performance
+- richer run history with case counts, completion timestamps, and surfaced failures
 
 ## API endpoints
 

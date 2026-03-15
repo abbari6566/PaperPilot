@@ -42,7 +42,7 @@ export default function HomePage() {
   return (
     <section className="stack">
       <div className="panel">
-        <h1 className="title">Hi, I'm PaperPilot, what can I answer today?</h1>
+        <h1 className="title">Hi, I&apos;m PaperPilot, what can I answer today?</h1>
         <p className="subtitle">
           Ask a question against indexed research papers. The answer includes
           chunk citations.

@@ -42,7 +42,11 @@ export const evalRepository = {
     return prisma.evalRun.findMany({
       include: {
         dataset: true,
-        results: true
+        _count: {
+          select: {
+            results: true
+          }
+        }
       },
       orderBy: { createdAt: "desc" }
     });
